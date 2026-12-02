@@ -136,3 +136,6 @@ dmypy.json
 # Pyre type checker
 .pyre/
 nohup.out
+
+# unpacked by setup.sh
+/data/sentences/
