@@ -6,5 +6,8 @@ pip install --user pipenv || sudo apt install pipenv
 virtualenv -p python3 ./venv
 source ./venv/bin/activate
 pip3 install tf-nightly-gpu-2.0-preview
+pip3 install tensorflow==2.9.3
 pip3 install gensim
+pip3 install pandas
+pip3 install scipy==1.10.0
 deactivate
