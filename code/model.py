@@ -111,6 +111,7 @@ class LanguageModel(tf.keras.Model):
                 bias_constraint=None
             )
 
+    @tf.function
     def call(self, sentence_id_batch):
 
         # initialize lstm state
@@ -150,6 +151,7 @@ class LanguageModel(tf.keras.Model):
 
         return logits
 
+    @tf.function
     def step(self,word_id,state=None):
         '''
         Method performs one step of model
