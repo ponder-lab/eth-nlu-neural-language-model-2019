@@ -151,6 +151,7 @@ class LanguageModel(tf.keras.Model):
 
         return logits
 
+    @tf.function
     def step(self,word_id,state=None):
         '''
         Method performs one step of model
