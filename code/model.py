@@ -111,7 +111,7 @@ class LanguageModel(tf.keras.Model):
                 bias_constraint=None
             )
 
-    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None), dtype=tf.int64)])
+    @tf.function(reduce_retracing=True)
     def call(self, sentence_id_batch):
 
         # initialize lstm state
