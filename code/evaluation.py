@@ -4,8 +4,16 @@ import pandas as pd
 from global_variable import *
 from perplexity import Perplexity, perp
 from dataset import build_dataset
+import timeit
+
+# Seconds spent writing summaries and the submission file outside tf.function, which main.py
+# subtracts from its timing.
+skipped_time = 0
+# The test accuracy evaluate computes, for main.py's runs.csv row.
+test_accuracy = None
 
 def evaluate(model, word2id, id2word, step, path_submission):
+    global skipped_time, test_accuracy
 
     # Create Dataset
     ds_test = build_dataset(PATH_TEST, word2id)
@@ -14,14 +22,18 @@ def evaluate(model, word2id, id2word, step, path_submission):
 
     # Run Validation
     accuracy, perp = validate(model=model, dataset=ds_test, id2word=id2word, step=step)
+    test_accuracy = float(accuracy)
 
     # Write Submission File
     perp = tf.concat(perp, axis=0)
+    io_time = timeit.default_timer()
     print(f"Writing Submission: {path_submission}")
     pd.DataFrame(perp.numpy()).to_csv(path_submission, sep=' ', header=False , index=False, float_format='%.3f')
+    skipped_time += timeit.default_timer() - io_time
 
 
 def validate(model, dataset, id2word, step):
+    global skipped_time
 
     # Define Valid Metrics
     metrics = {}
@@ -37,10 +49,12 @@ def validate(model, dataset, id2word, step):
         perp.append(perplexities_batch)
 
     # log metrics after complete pass through dataset
+    io_time = timeit.default_timer()
     tf.summary.scalar('valid/loss', metrics['loss'].result(), step=step)
     tf.summary.scalar('valid/accuracy', metrics['accuracy'].result(), step=step)
     tf.summary.scalar('valid/top5_accuracy', metrics['top5_accuracy'].result(), step=step)
     tf.summary.scalar('valid/total_perplexity', metrics['total_perplexity'].result(), step=step)
+    skipped_time += timeit.default_timer() - io_time
 
     # TODO define metric from which to choose if we want to save checkpoint
     return metrics['accuracy'].result(), perp
