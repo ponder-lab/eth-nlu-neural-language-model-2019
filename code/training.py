@@ -4,6 +4,8 @@ from global_variable import *
 from dataset import build_dataset
 from evaluation import validate, format_to_text
 from perplexity import Perplexity
+import timeit
+import evaluation
 
 
 
@@ -59,8 +61,10 @@ def train(ckpt, manager, model, optimizer, word2id, id2word, epochs):
         if validation_score > best_validation_score:
             # current validation score is better than previous -> store checkpoints
             best_validation_score = validation_score
+            io_time = timeit.default_timer()
             save_path = manager.save()
             print(f"Saved checkpoint for step {int(ckpt.step)}: {save_path}")
+            evaluation.skipped_time += timeit.default_timer() - io_time
 
 @tf.function
 def train_step(model, optimizer, metrics, sentence, labels, mask, id2word):

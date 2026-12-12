@@ -35,6 +35,9 @@ from embedding import load_embedding
 from training import train
 from evaluation import evaluate
 from generation import generate
+import evaluation
+from scripts.utils import write_csv
+import timeit
 
 
 __author__ = 'Nicolas Küchler, Philippe Blatter, Lucas Brunner, Fynn Faber'
@@ -122,10 +125,14 @@ def main():
         print("Initializing Model from Scratch")
         model_loaded = False
 
+    # Timed: training and evaluation, less their checkpoint saves and the summaries and submission file
+    # written outside tf.function (evaluation.skipped_time).
+    timed = 0
     if "train" in args.mode:
         print(f"Starting Training...")
         train_summary_writer = tf.summary.create_file_writer(f"{log_dir}/train")
         with train_summary_writer.as_default():
+            start_time = timeit.default_timer()
             train(ckpt=ckpt,
                     manager=manager,
                     model=model,
@@ -133,6 +140,7 @@ def main():
                     word2id=word2id,
                     id2word=id2word,
                     epochs=args.epochs)
+            timed += timeit.default_timer() - start_time
         model_loaded = True
 
     if "evaluate" in args.mode:
@@ -141,7 +149,12 @@ def main():
 
         test_summary_writer = tf.summary.create_file_writer(f"{log_dir}/evaluate")
         with test_summary_writer.as_default():
+            start_time = timeit.default_timer()
             evaluate(model=model, word2id=word2id, id2word=id2word, step=optimizer.iterations, path_submission=f"{submission_dir}/group35.perplexity{args.experiment.upper()}")
+            timed += timeit.default_timer() - start_time
+    if "train" in args.mode or "evaluate" in args.mode:
+        write_csv(__file__, args.epochs if "train" in args.mode else None, evaluation.test_accuracy,
+                  time=timed - evaluation.skipped_time)
 
 
     if "generate" in args.mode:
