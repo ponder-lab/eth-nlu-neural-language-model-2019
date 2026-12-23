@@ -7,6 +7,7 @@ class Perplexity(tf.metrics.Metric):
         self.sum = self.add_weight(dtype=tf.float64,name='perp_sum_log_probs', initializer='zeros')
         self.n = self.add_weight(dtype=tf.int32,name='perp_n', initializer='zeros')
 
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None,), dtype=tf.int64), tf.TensorSpec(shape=None, dtype=tf.float32)])
     def update_state(self, y_true, y_pred, sample_weight=None):
         '''
 
@@ -46,14 +47,14 @@ class Perplexity(tf.metrics.Metric):
         return perp
 
 
-@tf.function
+@tf.function(input_signature=[tf.TensorSpec(shape=(None,), dtype=tf.int64), tf.TensorSpec(shape=None, dtype=tf.float32)])
 def perp(y_true, y_pred):
     sum_log_probs, n = _perplexity(y_true, y_pred)
     p = _result(sum_log_probs, n)
     return p
 
 
-@tf.function
+@tf.function(input_signature=[tf.TensorSpec(shape=(None,), dtype=tf.int64), tf.TensorSpec(shape=None, dtype=tf.float32)])
 def _perplexity(y_true, y_pred):
 
     n = tf.shape(y_pred)[0]
@@ -75,11 +76,11 @@ def _perplexity(y_true, y_pred):
 
     return sum_log_probs, n
 
-@tf.function
+@tf.function(input_signature=[tf.TensorSpec(shape=(), dtype=tf.float64), tf.TensorSpec(shape=(), dtype=tf.int32)])
 def _result(sum_log_probs, n):
     return tf.math.pow(tf.constant(2, dtype=tf.float64), -1/tf.cast(n, dtype=tf.float64) * sum_log_probs)
 
-@tf.function
+@tf.function(input_signature=[tf.TensorSpec(shape=None, dtype=tf.float32)])
 def log2(x):
     numerator = tf.math.log(x)
     denominator = tf.math.log(tf.constant(2, dtype=numerator.dtype))
